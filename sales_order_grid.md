@@ -1,3 +1,135 @@
+# Adding a column to the sales order grid
+
+Sales order grid in Magento 2 can be accessed in the admin panel under “Sales” -> “Orders” menu. By default, only several main columns are visible in grid, but there are additional columns, that can be enabled from “Columns” dropdown on the top-right side.
+
+However, if you are creating a module that provides additional useful information about orders, it is a good idea to add corresponding columns to the sales order grid.
+
+Basically, to add a column to sales order grid you have to perform 3 simple steps:
+
+- Add a column to `sales_order_grid` database table
+- Add DI configuration to populate the column in `sales_order_grid` table with your value
+- Add UI component’s configuration to display the column in the grid
+
+Let’s go through this implementation step by step.
+
+## Preconditions
+
+First of all, ensure you have your column in the database table, and it is mapped to any field of `sales_order` table. For my example, let’s assume that there is the `pavingdirect_ordertypes_order_to_order_type` table consisting of two columns: `order_id` and `order_type_id`. This table is used to store some order type related to the particular order. It would be nice to display this information in the “Order Type” column in the sales order grid. Let’s do this!
+
+## Adding column to `sales_order_grid` database table
+
+Columns are added to database tables using InstallSchema script. To be consistent, this script should be updated in the same module, where the `pavingdirect_ordertypes_order_to_order_type` table was added.
+
+The following code fragment will do the trick:
+
+```php
+$setup->getConnection()->addColumn(
+    $setup->getTable('sales_order_grid'),
+    'order_type_id',
+    [
+        'type' => Table::TYPE_TEXT,
+        'comment' => 'Order Type'
+    ]
+);
+```
+
+Just add it to `app/code/<your_namespace>/<your_module>/Setup/InstallSchema.php` file and it will create a column named `order_type_id`, of type text, with a comment “Order Type” to `sales_order_grid` during installation.
+
+Don’t worry about the implications of core table modification. `sales_order_grid` is index table and is used for order grid rendering speed up. It is designed to store all information required for sales order grid rendering, so custom columns are required to be added to this table.
+
+To reflect changes in the database, a Magento reinstallation is required. Optionally, deleting module entry from setup_module table and running `bin/magento setup:upgrade` command will be also ok.
+
+After this step, `order_type_id` column is present in `sales_order_grid` table, but is remaining empty as it is not mapped to any data source.
+
+DI configuration to populate the column is `sales_order_grid` table.
+
+At this stage, it would be good to understand how `sales_order_grid` table is populated.
+
+When an order is placed (according to default configuration), data related to this order is selected from `sales_order` table joining several additional tables and inserted to `sales_order_grid`. This operation is initiated by the `\Magento\Sales\Model\ResourceModel\Grid::refresh` function and the default select is declared in “`<Magento Sales module>/etc/di.xml`” file.
+
+So to include our table in the mentioned insert from select, we have to extend di configuration creating the `app/code/<Namespace>/<Module>/etc/adminhtml/di.xml` file.
+
+The following XML snippet should be added to di configuration inside the config node.
+
+```xml
+<config ...>
+    ...
+    <virtualType name="Magento\Sales\Model\ResourceModel\Order\Grid">
+        <arguments>
+            <argument name="joins" xsi:type="array">
+                <item name="pavingdirect_ordertypes_order_to_order_type" xsi:type="array">
+                    <item name="table" xsi:type="string">pavingdirect_ordertypes_order_to_order_type</item>
+                    <item name="origin_column" xsi:type="string">entity_id</item>
+                    <item name="target_column" xsi:type="string">order_id</item>
+                </item>
+            </argument>
+            <argument name="columns" xsi:type="array">
+                <item name="order_type_id" xsi:type="string">pavingdirect_ordertypes_order_to_order_type.order_type_id</item>
+            </argument>
+        </arguments>
+    </virtualType>
+    ...
+</config>
+```
+
+This configuration is specifying that `pavingdirect_ordertypes_order_to_order_type` table will be joined to select from `sales_order` on `sales_order.entity_id = pavingdirect_ordertypes_order_to_order_type.order_id` and will populate `sales_order_grid.order_type_id` column with corresponding value from `pavingdirect_ordertypes_order_to_order_type.order_type_id`.
+
+After this step, our `order_type_id` column in `sales_order_grid` table is populated with the value from `pavingdirect_ordertypes_order_to_order_type` table each time order is placed. Still, a column will exist only in the database, and will not be visible in the admin panel.
+
+## Configure UI grid component to display the column
+
+Finally, to reflect the column on admin panel grid, we have to extend the `sales_order_grid` UI component by adding a UI configuration file in our module.
+
+It is possible to extend UI configuration for sales order grid introducing the `app/code/<Namespace>/<Module>/view/adminhtml/ui_component/sales_order_grid.xml` file. Basically, it should have the same name and path in relation to module directory as the main sales order grid UI component file: `app/code/Magento/Sales/view/adminhtml/ui_component/sales_order_grid.xml`.
+
+Put the following XML snippet to the UI configuration file:
+
+```xml
+<listing ...>
+    <columns name="sales_order_columns">
+        <column name="order_type_id">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="filter" xsi:type="string">text</item>
+                    <item name="label" xsi:type="string" translate="true">Order Type</item>
+                </item>
+            </argument>
+        </column>
+    </columns>
+</listing>
+```
+
+This will extend `sales_order_columns` and add a column based on `order_type_id` field, of type text, with a translatable label “Order Type”.
+
+## Ensuring `sales_order_grid` is populated after a value is inserted into the source table.
+
+There are two approaches to ensure that the correct value is present in the source table when `sales_order_grid` is populated:
+
+- Save value to source table before `sales_order_grid` refresh is triggered.
+- Trigger `sales_order_grid` refresh after saving value.
+
+The first approach is necessary if a value should be saved to source table right on place order action. One of the solutions will be to create an observer on the event that is dispatched when an order is saved, but the grid is still not refreshed. That event is `sales_order_save_after`.
+
+The second approach is applicable when the source table is updated sometime after an order is placed, or asynchronously. Here you have to call the `\Magento\Sales\Model\ResourceModel\Grid::refresh` method after a value is saved to the source table.
+
+## Populating created `sales_order_grid` column for existing order
+
+For upgrading existing data either install (for the first release of your module) or upgrade script should be created.
+
+Here is an example of an upgrade script that is populating the `sales_order_grid.order_type_id` column from the `pavingdirect_ordertypes_order_to_order_type.order_type_id` column for `1.0.1` version of the module.
+
+## Upgrade script example
+
+For this upgrade script to be executed, you have to increase module version in `module.xml` (from `1.0.0` to `1.0.1`) and run the `bin/magento setup:upgrade` command.
+
+## Final Tips
+
+Be sure to refresh config cache after editing XML files.
+
+The settings described here are only the basics, actually, there are much more parameters available for install script, DI and UI configuration to customize content and appearance of the added column, take time to observe existing install scripts, DI and UI configuration files and try adding more parameters to your implementation.
+
+Originally published at www.sivaschenko.com.
+
 # Refreshing the data in `sales_order_grid`
 
 - On order submit in admin, `sales_order_process_relation` event is triggered
