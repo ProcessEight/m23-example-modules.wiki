@@ -231,3 +231,13 @@ $this->_eventManager->dispatch('sales_order_place_after', ['order' => $this]);
 $this->eventManager->dispatch('sales_order_process_relation',['object' => $object]);
 
 ```
+
+## Questions
+
+- What is the role of the cron job `sales_grid_order_async_insert`?
+
+## Further reading
+
+- https://magento.stackexchange.com/questions/134754/magento-2-how-to-add-a-new-column-to-orders-grid#134890
+- https://medium.com/@sivaschenko/magento-2-adding-a-column-to-the-sales-order-grid-fca2f62c0b0c
+- https://gist.github.com/sivaschenko/ff1e9e8f90f082b8d3e83415aa63082f#file-blog-magento2-sales-order-grid-column-upgrade-script-php
