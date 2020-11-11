@@ -7,3 +7,7 @@ Welcome to the m23-example-modules wiki!
 #### Orders
 ##### Grids
 - [sales_order_grid](sales_order_grid)
+
+### Frontend
+#### Template rendering
+- [Modifying the `title` tag](Modifying-the-`-title-`-tag)
