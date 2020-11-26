@@ -1,5 +1,25 @@
-# Adding a column to the sales order grid
+## Adding a column to the sales order grid
 
+Tested against Magento 2.3.5.
+
+### Questions
+
+- [ ] How to add a new column to any and all grids in the admin?
+    - [ ] Add a new column
+    - [ ] Different methods of populating it
+    - [ ] Making it searchable/filterable
+    - [ ] Making it sortable
+
+### Overview
+
+Basically, to add a column to sales order grid you have to perform 3 simple steps:
+
+- Add a column to `sales_order_grid` database table
+- Add DI configuration to populate the column in `sales_order_grid` table with your value
+- Add UI component’s configuration to display the column in the grid
+
+---
+    
 Sales order grid in Magento 2 can be accessed in the admin panel under “Sales” -> “Orders” menu. By default, only several main columns are visible in grid, but there are additional columns, that can be enabled from “Columns” dropdown on the top-right side.
 
 However, if you are creating a module that provides additional useful information about orders, it is a good idea to add corresponding columns to the sales order grid.

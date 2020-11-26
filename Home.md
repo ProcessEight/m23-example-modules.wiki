@@ -2,6 +2,9 @@ Welcome to the m23-example-modules wiki!
 
 ## Magento 2
 ### Adminhtml
+#### Catalog
+##### Products
+- [Configure the TinyMCE WYSIWYG editor](configure-the-tiny-mce-wysiwyg-editor)
 #### Attributes
 - [Edit Attributes Page]('Edit-attributes'-page)
 #### Orders
