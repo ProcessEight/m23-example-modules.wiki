@@ -1,6 +1,8 @@
 Welcome to the m23-example-modules wiki!
 
 ## Magento 2
+### Framework
+- [Module structure](Module-structure.md)
 ### Adminhtml
 #### Catalog
 ##### Products
