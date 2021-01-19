@@ -3,6 +3,7 @@ Welcome to the m23-example-modules wiki!
 ## Magento 2
 ### Framework
 - [Module structure](Module-structure.md)
+- [URL Rewrites](how-does-magento-2-handle-url-redirects.md)
 ### Adminhtml
 #### Catalog
 ##### Products
