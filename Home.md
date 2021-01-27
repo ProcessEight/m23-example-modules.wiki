@@ -2,8 +2,9 @@ Welcome to the m23-example-modules wiki!
 
 ## Magento 2
 ### Framework
-- [Module structure](Module-structure.md)
-- [URL Rewrites](how-does-magento-2-handle-url-redirects.md)
+- [Module structure](Module-structure)
+- [Module loading](Module-loading)
+- [URL Rewrites](how-does-magento-2-handle-url-redirects)
 ### Adminhtml
 #### Catalog
 ##### Products
@@ -16,4 +17,4 @@ Welcome to the m23-example-modules wiki!
 
 ### Frontend
 #### Template rendering
-- [Modifying the `title` tag](Modifying-the-`-title-`-tag)
+- [Modifying the &lt;title&gt; tag](Modifying-the-title-tag)
