@@ -1,13 +1,29 @@
-#### Generate the URL from an instance of \Magento\Backend\Model\UrlInterface.
+_Tested on Magento 2.3.5._
 
-CORRECT: `\Magento\Backend\Model\UrlInterface` is injected into `\Magento\Backend\App\Action\Context`. Any class which
+## Generating a URL in the frontend
+
+### Example from core
+
+To do
+
+### Custom example
+
+#### To generate a frontend URL:
+
+#### To generate a secure frontend URL:
+
+#### To generate a secure frontend URL with secret key:
+
+#### To generate a frontend URL with query parameters:
+
+## Generating a URL in the backend
+
+`\Magento\Backend\Model\UrlInterface` is injected into `\Magento\Backend\App\Action\Context`. Any class which
 extends that (or injects it) can now access `\Magento\Backend\Model\UrlInterface` via the context object's
 method `\Magento\Backend\App\Action\Context::getBackendUrl` (`getBackendUrl` just returns the instance
 of `\Magento\Backend\Model\UrlInterface` injected into `\Magento\Backend\App\Action\Context`).
 
 ### Example from core
-
-#### Generating a URL in the backend
 
 `\Magento\Captcha\Block\Adminhtml\Captcha\DefaultCaptcha::getRefreshUrl` contains an example of using the dependency to
 generate a secure URL without a secret key:
@@ -29,19 +45,7 @@ generate a secure URL without a secret key:
     }
 ```
 
-#### Generating a URL in the frontend
-
-To do
-
-### Custom example
-
-#### To generate a frontend URL:
-
-#### To generate a secure frontend URL:
-
-#### To generate a secure frontend URL with secret key:
-
-#### To generate a frontend URL with query parameters:
+### Custom examples
 
 #### To generate a backend URL:
 
@@ -59,6 +63,7 @@ var_dump($backendUrl); // string(130) "http://m23-example-modules.local/admin/ad
 #### To generate a secure backend URL:
 
 If config flag `'web/secure/use_in_adminhtml'` is enabled, then this will return a URL generated using the secure base URL:
+
 ```php
 /** @var \Magento\Backend\Model\UrlInterface $backendUrl */
 $backendUrl->getUrl(
@@ -86,19 +91,14 @@ $backendUrl->getUrl(
 
 #### To generate a backend URL with query parameters:
 
-### Further notes
+@todo
+
+## Points for further investigation
 
 - Why is there a specific class for generating backend URLs?
-
-### Points for further investigation
-
 - Are there other ways of generating URLs in the backend, or just the one referred to in the correct answer?
 - How is the backend frontname (i.e. `/admin/`) added to backend URLs?
-- How does the URL generation process cope with secure URLs (i.e. HTTPS)?
 - How can you generate a URL with query parameters?
-- Is the secret key automatically added to
-
-_Tested on Magento 2.3.5._
 
 ## Copyright
 
