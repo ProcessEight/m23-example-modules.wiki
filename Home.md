@@ -5,6 +5,8 @@ Welcome to the m23-example-modules wiki!
 - [Module structure](Module-structure)
 - [Module loading](Module-loading)
 - [URL Rewrites](how-does-magento-2-handle-url-redirects)
+- [Generating URLs](Generating-URLs)
+
 ### Adminhtml
 #### Catalog
 ##### Products
