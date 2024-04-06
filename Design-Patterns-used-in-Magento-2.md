@@ -8,7 +8,7 @@ Collections expose functions to select and filter the objects returned; These fu
 
 ## Singleton
 
-The Object Manager always returns the same instance of an object, unless the `singleton="false"` instruction is included in the `di.xml` definition of a dependency.
+The Object Manager always returns the same instance of an object, unless the `shared="false"` instruction is included in the `di.xml` definition of a dependency.
 
 ## Event-Observer
 
@@ -17,3 +17,15 @@ Magento allows events to be dispatched and client code can subscribe to (observe
 ## Aspect-oriented programming
 
 Magento implements AOP in the form of 'plugins'. These allow public methods (only) to be intercepted before, around (during) and after execution.
+
+## Dependency Injection
+
+Magento uses a version of DI called 'Constructor Dependency Injection', which means dependencies are injected only via the constructor.
+
+## Factory
+
+Magento uses the Factory pattern to inject dependencies which would usually be 'non-injectable', e.g. Database connections, entities loaded from the database or external APIs.
+
+## Proxy
+
+A means of injecting a proxy of a dependency, which would be preferable would the original dependency is very resource-intensive to load.
